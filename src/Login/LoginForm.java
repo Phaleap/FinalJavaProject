@@ -1,7 +1,10 @@
-package Main;
+package Login;
 
+import database.UserDAO;
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 
 public class LoginForm extends JFrame {
 
@@ -13,6 +16,7 @@ public class LoginForm extends JFrame {
         setTitle("Login");
         setSize(420, 600);
         setLocationRelativeTo(null);
+        setResizable(false);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
         // ===== Root Panel =====
@@ -27,7 +31,7 @@ public class LoginForm extends JFrame {
         card.setBorder(BorderFactory.createEmptyBorder(25, 25, 25, 25));
 
         // ===== Avatar =====
-        ImageIcon icon = new ImageIcon("src/Main/50.jpg");
+        ImageIcon icon = new ImageIcon("src/Login/50.jpg");
         Image img = icon.getImage().getScaledInstance(120, 120, Image.SCALE_SMOOTH);
         JLabel avatar = new JLabel(new ImageIcon(img));
         avatar.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -64,7 +68,7 @@ public class LoginForm extends JFrame {
         card.add(userField);
         card.add(Box.createVerticalStrut(20));
 
-// ===== Password =====
+        // ===== Password =====
         JLabel passLabel = new JLabel("Password");
         passLabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
         passLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -76,7 +80,6 @@ public class LoginForm extends JFrame {
         card.add(Box.createVerticalStrut(5));
         card.add(passField);
         card.add(Box.createVerticalStrut(30));
-
 
         // ===== Login Button =====
         JButton loginBtn = new JButton("LOG IN");
@@ -91,8 +94,39 @@ public class LoginForm extends JFrame {
 
         root.add(card, BorderLayout.CENTER);
         add(root);
-    }
 
+        loginBtn.addActionListener(e -> {
+
+            String username = userField.getText().trim();
+            String password = new String(passField.getPassword());
+
+            // Basic validation
+            if (username.isEmpty() || password.isEmpty()) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Please enter username and password",
+                        "Missing Information",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
+            // Check login in database
+            int userId = UserDAO.login(username, password);
+
+            if (userId != -1) {
+                new Dashboard.Main(userId, username);
+                dispose();
+            } else {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Invalid username or password",
+                        "Login Failed",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
+        });
+    }
     private void styleField(JTextField field) {
         field.setFont(new Font("Segoe UI", Font.PLAIN, 15));
         field.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));
